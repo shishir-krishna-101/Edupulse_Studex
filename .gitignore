@@ -1,3 +1,7 @@
-*.venv
-*__pycache__/
 *prompt.md
+*cred
+.venv/
+.env
+__pycache__/
+*.py[cod]
+.pytest_cache/
