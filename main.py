@@ -1,6 +1,11 @@
 
-from fastapi import FastAPI, HTTPException, status
-from pydantic import BaseModel, Field
+from fastapi import FastAPI, HTTPException, status, Depends
+from pydantic import BaseModel, Field, ConfigDict
+from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError
+
+from app.dependencies import get_db
+from app.models import Student
 import logging
 
 
@@ -44,6 +49,8 @@ class StudentPatch(BaseModel):
 
 
 class StudentResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     name: str
     email: str
@@ -77,24 +84,43 @@ def healthcheck():
     response_model=StudentResponse,
     status_code=status.HTTP_201_CREATED
 )
-def create_student(student: StudentCreate):
+def create_student(
+    student: StudentCreate,
+    db: Session = Depends(get_db)):
+    new_student = Student(**student.model_dump())
 
-    global next_student_id
+    db.add(new_student)
 
-    student_id = next_student_id
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="A student with this email already exists"
+        )
 
-    new_student = {
-        "id": student_id,
-        **student.model_dump()
-    }
+    db.refresh(new_student)
 
-    students[student_id] = new_student
-
-    next_student_id += 1
-
-    logger.info("Created student with ID %s", student_id)
+    logger.info("Created student with ID %s", new_student.id)
 
     return new_student
+    # global next_student_id
+
+    # student_id = next_student_id
+
+    # new_student = {
+    #     "id": student_id,
+    #     **student.model_dump()
+    # }
+
+    # students[student_id] = new_student
+
+    # next_student_id += 1
+
+    # logger.info("Created student with ID %s", student_id)
+
+    # return new_student
 
 
 # --------------------------------------------------
@@ -105,11 +131,18 @@ def create_student(student: StudentCreate):
     "/api/v1/students",
     response_model=list[StudentResponse]
 )
-def get_all_students():
+def get_all_students(db: Session = Depends(get_db)):
 
-    logger.info("Retrieving all students")
+    logger.info("Retrieving all students from database")
 
-    return list(students.values())
+    students = db.query(Student).all()
+
+    return students
+# def get_all_students():
+
+#     logger.info("Retrieving all students")
+
+#     return list(students.values())
 
 
 # --------------------------------------------------
@@ -120,9 +153,15 @@ def get_all_students():
     "/api/v1/students/{student_id}",
     response_model=StudentResponse
 )
-def get_student(student_id: int):
+def get_student(
+    student_id: int,
+    db: Session = Depends(get_db)
+):
+    student = db.query(Student).filter(
+        Student.id == student_id
+    ).first()
 
-    if student_id not in students:
+    if student is None:
         logger.warning("Student ID %s not found", student_id)
 
         raise HTTPException(
@@ -132,7 +171,20 @@ def get_student(student_id: int):
 
     logger.info("Retrieved student with ID %s", student_id)
 
-    return students[student_id]
+    return student
+# def get_student(student_id: int):
+
+#     if student_id not in students:
+#         logger.warning("Student ID %s not found", student_id)
+
+#         raise HTTPException(
+#             status_code=status.HTTP_404_NOT_FOUND,
+#             detail="Student not found"
+#         )
+
+#     logger.info("Retrieved student with ID %s", student_id)
+
+#     return students[student_id]
 
 
 # --------------------------------------------------
@@ -143,24 +195,57 @@ def get_student(student_id: int):
     "/api/v1/students/{student_id}",
     response_model=StudentResponse
 )
-def update_student(student_id: int, student: StudentCreate):
+# def update_student(student_id: int, student: StudentCreate):
 
-    if student_id not in students:
+#     if student_id not in students:
+#         raise HTTPException(
+#             status_code=status.HTTP_404_NOT_FOUND,
+#             detail="Student not found"
+#         )
+
+#     updated_student = {
+#         "id": student_id,
+#         **student.model_dump()
+#     }
+
+#     students[student_id] = updated_student
+
+#     logger.info("Updated entire student record: %s", student_id)
+
+#     return updated_student
+def update_student(
+    student_id: int,
+    student: StudentCreate,
+    db: Session = Depends(get_db)
+):
+    existing_student = db.query(Student).filter(
+        Student.id == student_id
+    ).first()
+
+    if existing_student is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Student not found"
         )
 
-    updated_student = {
-        "id": student_id,
-        **student.model_dump()
-    }
+    existing_student.name = student.name
+    existing_student.email = student.email
+    existing_student.age = student.age
 
-    students[student_id] = updated_student
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="A student with this email already exists"
+        )
+
+    db.refresh(existing_student)
 
     logger.info("Updated entire student record: %s", student_id)
 
-    return updated_student
+    return existing_student
 
 
 # --------------------------------------------------
@@ -171,9 +256,37 @@ def update_student(student_id: int, student: StudentCreate):
     "/api/v1/students/{student_id}",
     response_model=StudentResponse
 )
-def patch_student(student_id: int, student: StudentPatch):
+# def patch_student(student_id: int, student: StudentPatch):
 
-    if student_id not in students:
+#     if student_id not in students:
+#         raise HTTPException(
+#             status_code=status.HTTP_404_NOT_FOUND,
+#             detail="Student not found"
+#         )
+
+#     updated_fields = student.model_dump(exclude_unset=True)
+
+#     if not updated_fields:
+#         raise HTTPException(
+#             status_code=status.HTTP_400_BAD_REQUEST,
+#             detail="No fields provided for update"
+#         )
+
+#     students[student_id].update(updated_fields)
+
+#     logger.info("Partially updated student record: %s", student_id)
+
+#     return students[student_id]
+def patch_student(
+    student_id: int,
+    student: StudentPatch,
+    db: Session = Depends(get_db)
+):
+    existing_student = db.query(Student).filter(
+        Student.id == student_id
+    ).first()
+
+    if existing_student is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Student not found"
@@ -187,27 +300,58 @@ def patch_student(student_id: int, student: StudentPatch):
             detail="No fields provided for update"
         )
 
-    students[student_id].update(updated_fields)
+    for field, value in updated_fields.items():
+        setattr(existing_student, field, value)
+
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="A student with this email already exists"
+        )
+
+    db.refresh(existing_student)
 
     logger.info("Partially updated student record: %s", student_id)
 
-    return students[student_id]
-
+    return existing_student
 
 # --------------------------------------------------
 # 11. Delete student - DELETE
 # --------------------------------------------------
 
 @app.delete("/api/v1/students/{student_id}")
-def delete_student(student_id: int):
+# def delete_student(student_id: int):
 
-    if student_id not in students:
+#     if student_id not in students:
+#         raise HTTPException(
+#             status_code=status.HTTP_404_NOT_FOUND,
+#             detail="Student not found"
+#         )
+
+#     del students[student_id]
+
+#     logger.info("Deleted student with ID %s", student_id)
+
+#     return {"message": "Student deleted successfully"}
+def delete_student(
+    student_id: int,
+    db: Session = Depends(get_db)
+):
+    existing_student = db.query(Student).filter(
+        Student.id == student_id
+    ).first()
+
+    if existing_student is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Student not found"
         )
 
-    del students[student_id]
+    db.delete(existing_student)
+    db.commit()
 
     logger.info("Deleted student with ID %s", student_id)
 
