@@ -3,3 +3,5 @@ SQLAlchemy>=2,<3
 psycopg[binary]
 python-dotenv
 alembic
+pytest
+httpx
