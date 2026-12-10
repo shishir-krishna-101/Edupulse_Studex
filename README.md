@@ -1,4 +1,4 @@
-# Student Management API
+# Edupulse_Studex
 
 A REST API built using Python, FastAPI, PostgreSQL and SQLAlchemy to manage student records.
 
