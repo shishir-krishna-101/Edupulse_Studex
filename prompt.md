@@ -62,11 +62,11 @@ If the official source does not specify something, say so instead of presenting 
 
 GitHub repository:
 
-https://github.com/shishir-krishna-101/student-management-api
+https://github.com/shishir-krishna-101/Edupulse_Studex
 
 Repository name:
 
-`student-management-api`
+`Edupulse_Studex`
 
 Application:
 
