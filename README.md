@@ -59,12 +59,12 @@ python -m pip install -r requirements-dev.txt
 Create a `.env` file in the project root:
 
 ```env
-DATABASE_URL=postgresql+psycopg://postgres:YOUR_PASSWORD@localhost:5432/student_management
+DATABASE_URL=postgresql+psycopg://postgres:YOUR_PASSWORD@host.docker.internal:5432/Edupulse_Studex
 ```
 
 Replace `YOUR_PASSWORD` with your local PostgreSQL password.
 
-Ensure PostgreSQL is running and the `student_management` database exists.
+Ensure PostgreSQL is running and the `Edupulse_Studex` database exists.
 
 Do not commit `.env` or expose database credentials.
 
@@ -89,14 +89,14 @@ Local API URL: `http://127.0.0.1:8000`
 - Docker Desktop installed and running.
 - PostgreSQL running on the host machine.
 - GNU Make installed and available in PATH.
-- Database `student_management` created.
+- Database `Edupulse_Studex` created.
 
 ### 1. Configure Docker environment variables
 
 Create a file named `.env.docker` in the project root:
 
 ```env
-DATABASE_URL=postgresql+psycopg://postgres:YOUR_PASSWORD@host.docker.internal:5432/student_management
+DATABASE_URL=postgresql+psycopg://postgres:YOUR_PASSWORD@host.docker.internal:5432/Edupulse_Studex
 ```
 
 Replace `YOUR_PASSWORD` with your PostgreSQL password.
