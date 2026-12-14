@@ -59,10 +59,10 @@ python -m pip install -r requirements-dev.txt
 Create a `.env` file in the project root:
 
 ```env
-DATABASE_URL=postgresql+psycopg://postgres:YOUR_PASSWORD@host.docker.internal:5432/Edupulse_Studex
+DATABASE_URL=postgresql+psycopg://student_api:YOUR_PASSWORD@localhost:5432/Edupulse_Studex
 ```
 
-Replace `YOUR_PASSWORD` with your local PostgreSQL password.
+Replace `YOUR_PASSWORD` with your `student_api` password.
 
 Ensure PostgreSQL is running and the `Edupulse_Studex` database exists.
 
@@ -96,10 +96,10 @@ Local API URL: `http://127.0.0.1:8000`
 Create a file named `.env.docker` in the project root:
 
 ```env
-DATABASE_URL=postgresql+psycopg://postgres:YOUR_PASSWORD@host.docker.internal:5432/Edupulse_Studex
+DATABASE_URL=postgresql+psycopg://student_api:YOUR_PASSWORD@host.docker.internal:5432/Edupulse_Studex
 ```
 
-Replace `YOUR_PASSWORD` with your PostgreSQL password.
+Replace `YOUR_PASSWORD` with your `student_api` password.
 
 `host.docker.internal` allows the API container to connect to PostgreSQL running on the Windows host.
 
