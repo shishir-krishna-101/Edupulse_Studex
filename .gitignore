@@ -6,3 +6,6 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 main.py.old
+Makefile_old
+requirements.before-optimization.txt
+.env.docker
