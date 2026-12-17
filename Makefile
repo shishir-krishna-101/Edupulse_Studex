@@ -1,6 +1,6 @@
 
-IMAGE_NAME = edupulse-api
-IMAGE_TAG = 1.2.1
+#IMAGE_NAME = edupulse-api
+#IMAGE_TAG = 1.2.1
 
 .PHONY: install run test migrate docker-build docker-run db-start up down status logs
 
