@@ -91,92 +91,132 @@ Local API URL: `http://127.0.0.1:8000`
 - GNU Make installed and available in PATH.
 - Database `Edupulse_Studex` created.
 
-### 1. Configure Docker environment variables
 
-Create a file named `.env.docker` in the project root:
+## One-Click Local Development Setup
+
+### Prerequisites
+
+Install the following tools:
+
+- Docker Desktop
+- Docker Compose (included with modern Docker Desktop installations)
+- GNU Make
+
+Verify the installations:
+
+```powershell
+docker --version
+docker compose version
+make --version
+```
+
+Ensure Docker Desktop is running before executing Make targets.
+
+### 1. Clone the repository
+
+```powershell
+git clone https://github.com/shishir-krishna-101/Edupulse_Studex.git
+cd Edupulse_Studex
+```
+
+### 2. Configure environment variables
+
+Create a `.env` file in the project root:
 
 ```env
-DATABASE_URL=postgresql+psycopg://student_api:YOUR_PASSWORD@host.docker.internal:5432/Edupulse_Studex
+DB_PASSWORD=YOUR_DATABASE_PASSWORD
 ```
 
-Replace `YOUR_PASSWORD` with your `student_api` password.
+Replace the placeholder with a local development password.
 
-`host.docker.internal` allows the API container to connect to PostgreSQL running on the Windows host.
+Do not commit `.env` or expose actual credentials.
 
-The `.env.docker` file is supplied to the container at runtime. It is excluded from the Docker build context through `.dockerignore`.
+The Compose configuration uses this variable to configure PostgreSQL and construct the API database connection string.
 
-Never commit this file or include actual credentials in documentation.
+### 3. Start the application
 
-### 2. Build the Docker image
-
-Using Make:
+Run:
 
 ```powershell
-make docker-build
+make up
 ```
 
-This builds the versioned image:
+This performs the following operations:
 
-```text
-edupulse-api:1.2.1
-```
+1. Starts PostgreSQL using Docker Compose.
+2. Builds the API image.
+3. Executes Alembic database migrations.
+4. Starts the API using Docker Compose.
 
-Alternatively, use Docker directly:
+PostgreSQL readiness is checked through the Compose healthcheck before dependent API operations proceed.
 
-```powershell
-docker build -t edupulse-api:1.2.1 .
-```
+### 4. Verify the application
 
-### 3. Run the Docker container
+API base URL:
 
-Using Make:
+http://localhost:8000
 
-```powershell
-make docker-run
-```
+Swagger UI:
 
-Alternatively, use Docker directly:
+http://localhost:8000/docs
 
-```powershell
-docker run -d --name edupulse-api-1.2.1 --env-file .env.docker -p 8000:8000 edupulse-api:1.2.1
-```
+OpenAPI JSON:
 
-### 4. Verify the running container
+http://localhost:8000/openapi.json
 
-```powershell
-docker ps
-```
+Healthcheck:
 
-Check container logs:
+http://localhost:8000/healthcheck
 
-```powershell
-docker logs edupulse-api-1.2.1
-```
+### 5. Available Make targets
 
-### 5. Access the API
-
-- API base URL: `http://localhost:8000`
-- Swagger UI: `http://localhost:8000/docs`
-- OpenAPI JSON: `http://localhost:8000/openapi.json`
-- Healthcheck: `http://localhost:8000/healthcheck`
-
-### 6. Stop and remove the container
-
-```powershell
-docker stop edupulse-api-1.2.1
-docker rm edupulse-api-1.2.1
-```
-
-## Makefile Commands
-
-| Command | Description |
+| Target | Description |
 |---|---|
 | `make install` | Install development dependencies |
-| `make run` | Start the local development server |
-| `make test` | Execute automated tests |
-| `make migrate` | Apply database migrations |
-| `make docker-build` | Build the versioned Docker image |
-| `make docker-run` | Start the Docker container |
+| `make run` | Start the API locally |
+| `make test` | Run Pytest |
+| `make db-start` | Start PostgreSQL through Compose |
+| `make docker-build` | Build the API Docker image |
+| `make migrate` | Apply Alembic migrations |
+| `make docker-run` | Start the API through Compose |
+| `make up` | Start the complete environment |
+| `make status` | Display Compose service status |
+| `make logs` | Follow Compose service logs |
+| `make down` | Stop and remove Compose containers and network |
+
+### 6. Inspect services and logs
+
+Check service status:
+
+```powershell
+make status
+```
+
+View logs:
+
+```powershell
+make logs
+```
+
+View individual service logs:
+
+```powershell
+docker compose logs api
+docker compose logs db
+```
+
+### 7. Stop the environment
+
+```powershell
+make down
+```
+
+This stops and removes the Compose containers and network.
+
+The named PostgreSQL volume is retained, so database data persists.
+
+Do not use `docker compose down -v` unless you intentionally want to delete the persistent database volume.
+
 
 ## API Documentation
 
