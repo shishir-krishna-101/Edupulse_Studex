@@ -22,6 +22,7 @@ A Student Management REST API built using Python, FastAPI, PostgreSQL and SQLAlc
 - Alembic
 - Pytest
 - Docker
+- Docker Compose
 - GNU Make
 
 ## Local Development Setup
@@ -82,17 +83,9 @@ python -m uvicorn main:app --reload
 
 Local API URL: `http://127.0.0.1:8000`
 
-## Docker Deployment
-
-### Prerequisites
-
-- Docker Desktop installed and running.
-- PostgreSQL running on the host machine.
-- GNU Make installed and available in PATH.
-- Database `Edupulse_Studex` created.
-
-
 ## One-Click Local Development Setup
+
+This setup uses Docker Compose and GNU Make to start the REST API and its dependent PostgreSQL service through a repeatable workflow.
 
 ### Prerequisites
 
@@ -112,14 +105,7 @@ make --version
 
 Ensure Docker Desktop is running before executing Make targets.
 
-### 1. Clone the repository
-
-```powershell
-git clone https://github.com/shishir-krishna-101/Edupulse_Studex.git
-cd Edupulse_Studex
-```
-
-### 2. Configure environment variables
+### 1. Configure environment variables
 
 Create a `.env` file in the project root:
 
@@ -133,7 +119,7 @@ Do not commit `.env` or expose actual credentials.
 
 The Compose configuration uses this variable to configure PostgreSQL and construct the API database connection string.
 
-### 3. Start the application
+### 2. Start the application
 
 Run:
 
@@ -150,25 +136,25 @@ This performs the following operations:
 
 PostgreSQL readiness is checked through the Compose healthcheck before dependent API operations proceed.
 
-### 4. Verify the application
+### 3. Verify the application
 
 API base URL:
 
-http://localhost:8000
+`http://localhost:8000`
 
 Swagger UI:
 
-http://localhost:8000/docs
+`http://localhost:8000/docs`
 
 OpenAPI JSON:
 
-http://localhost:8000/openapi.json
+`http://localhost:8000/openapi.json`
 
 Healthcheck:
 
-http://localhost:8000/healthcheck
+`http://localhost:8000/healthcheck`
 
-### 5. Available Make targets
+### 4. Available Make targets
 
 | Target | Description |
 |---|---|
@@ -184,7 +170,7 @@ http://localhost:8000/healthcheck
 | `make logs` | Follow Compose service logs |
 | `make down` | Stop and remove Compose containers and network |
 
-### 6. Inspect services and logs
+### 5. Inspect services and logs
 
 Check service status:
 
@@ -205,7 +191,7 @@ docker compose logs api
 docker compose logs db
 ```
 
-### 7. Stop the environment
+### 6. Stop the environment
 
 ```powershell
 make down
@@ -216,7 +202,6 @@ This stops and removes the Compose containers and network.
 The named PostgreSQL volume is retained, so database data persists.
 
 Do not use `docker compose down -v` unless you intentionally want to delete the persistent database volume.
-
 
 ## API Documentation
 

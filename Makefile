@@ -2,7 +2,7 @@
 IMAGE_NAME = edupulse-api
 IMAGE_TAG = 1.2.1
 
-.PHONY: install run test migrate docker-build docker-run
+.PHONY: install run test migrate docker-build docker-run db-start up down status logs
 
 install:
 	python -m pip install -r requirements-dev.txt
