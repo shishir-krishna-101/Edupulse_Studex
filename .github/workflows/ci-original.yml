@@ -1,0 +1,12 @@
+#Install Python dependencies using pip
+
+#Build/validate application using Python tooling
+
+
+#Run pytest directly
+
+#Run Ruff directly
+
+#Docker login
+
+#Docker build and push
