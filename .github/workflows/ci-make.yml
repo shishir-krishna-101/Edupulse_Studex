@@ -1,0 +1,11 @@
+#make install
+
+#make build
+
+#make test
+
+#make lint
+
+#Docker login
+
+#Docker build and push
