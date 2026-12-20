@@ -162,7 +162,7 @@ def update_student(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Student not found"
-        )
+        ) 
 
     existing_student.name = student.name
     existing_student.email = student.email
