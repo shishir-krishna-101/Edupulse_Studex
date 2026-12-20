@@ -2,7 +2,7 @@
 #IMAGE_NAME = edupulse-api
 #IMAGE_TAG = 1.2.1
 
-.PHONY: install run test migrate docker-build docker-run db-start up down status logs
+.PHONY: install run test build lint migrate docker-build docker-run db-start up down status logs
 
 install:
 	python -m pip install -r requirements-dev.txt
@@ -12,6 +12,12 @@ run:
 
 test:
 	python -m pytest -q
+
+build:
+	python -m compileall -q app main.py
+
+lint:
+	python -m ruff check .
 
 #Steps before Compose
 # migrate:

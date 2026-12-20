@@ -1,13 +1,13 @@
 
-from fastapi import FastAPI, HTTPException, status, Depends
-from pydantic import BaseModel, Field, ConfigDict
-from sqlalchemy.orm import Session
+import logging
+
+from fastapi import Depends, FastAPI, HTTPException, status
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
 
 from app.dependencies import get_db
 from app.models import Student
-import logging
-
 
 # --------------------------------------------------
 # 1. Logging configuration
@@ -88,7 +88,7 @@ def create_student(
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="A student with this email already exists"
-        )
+        ) from None
 
     db.refresh(new_student)
 
@@ -175,7 +175,7 @@ def update_student(
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="A student with this email already exists"
-        )
+        ) from None
 
     db.refresh(existing_student)
 
@@ -225,7 +225,7 @@ def patch_student(
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="A student with this email already exists"
-        )
+        ) from None
 
     db.refresh(existing_student)
 
