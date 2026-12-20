@@ -1,0 +1,49 @@
+name: Edupulse CI - Direct Commands
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: Build, Test and Lint
+    runs-on: [self-hosted, Linux, X64]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+#Install Python dependencies using pip
+      - name: Verify Python
+        run: python3 --version
+
+      - name: Create virtual environment
+        run: |
+          python3 -m venv "$RUNNER_TEMP/edupulse-direct-venv"
+
+      - name: Install dependencies
+        run: |
+          "$RUNNER_TEMP/edupulse-direct-venv/bin/python" \
+            -m pip install -r requirements-dev.txt
+#Build/validate application using Python tooling
+      - name: Build API - Python compilation
+        run: |
+          "$RUNNER_TEMP/edupulse-direct-venv/bin/python" \
+            -m compileall -q app main.py
+#Run pytest directly
+      - name: Run tests
+        run: |
+          DATABASE_URL=sqlite:// \
+          "$RUNNER_TEMP/edupulse-direct-venv/bin/python" \
+            -m pytest -v
+#Run Ruff directly
+      - name: Code linting
+        run: |
+          "$RUNNER_TEMP/edupulse-direct-venv/bin/python" \
+            -m ruff check .
+
+#Docker login
+
+#Docker build and push
