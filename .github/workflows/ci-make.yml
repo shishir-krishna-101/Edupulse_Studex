@@ -17,6 +17,7 @@ on:
       - "requirements-dev.txt"
       - "Makefile"
       - "pyproject.toml"
+      - "compose.yaml"
       - ".github/workflows/ci-make.yml"
 
   workflow_dispatch:
