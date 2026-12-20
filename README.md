@@ -263,6 +263,172 @@ The `.dockerignore` file excludes development environments, Git metadata, Python
 
 The production requirements are maintained separately from development/testing dependencies.
 
+## Continuous Integration – GitHub Actions
+
+This project uses GitHub Actions to automate application validation and Docker image publication.
+
+Two workflows are maintained to demonstrate different approaches to implementing CI:
+
+1. **Edupulse CI – Direct Commands**
+2. **Edupulse CI – Make Commands**
+
+### CI Architecture
+
+The Make-based workflow executes the following stages on a GitHub self-hosted runner:
+
+1. Checkout the repository.
+2. Verify Python and GNU Make.
+3. Create a Python virtual environment.
+4. Install development dependencies using `make install`.
+5. Build and validate the API using `make build`.
+6. Execute tests using `make test`.
+7. Perform code linting using `make lint`.
+8. Authenticate with Docker Hub.
+9. Build the Docker image using the existing Dockerfile.
+10. Push the image to Docker Hub.
+
+Docker image publication occurs only after the build, test and lint stages succeed.
+
+### GitHub Actions Workflows
+
+Workflow files are maintained under:
+
+`.github/workflows/`
+
+| Workflow | Purpose | Execution |
+|---|---|---|
+| `ci-original.yml` | Demonstrates CI using direct Python commands | Manual |
+| `ci-make.yml` | Uses Make targets and publishes the Docker image | Automatic push trigger and manual |
+
+### Automatic and Manual Triggers
+
+The Make-based workflow supports:
+
+- Automatic execution when relevant application or build-related files change.
+- Manual execution through GitHub Actions using `workflow_dispatch`.
+
+The automatic trigger is restricted using branch and path filters.
+
+Configured branches:
+
+- `main`
+- `milestone4-ci-pipeline`
+
+Configured paths:
+
+- `app/**`
+- `tests/**`
+- `alembic/**`
+- `main.py`
+- `alembic.ini`
+- `Dockerfile`
+- `.dockerignore`
+- `compose.yaml`
+- `requirements.txt`
+- `requirements-dev.txt`
+- `Makefile`
+- `pyproject.toml`
+- `.github/workflows/ci-make.yml`
+
+Documentation-only changes, such as changes to `README.md`, are intentionally excluded from the Make workflow's automatic push trigger.
+
+### Self-Hosted GitHub Actions Runner
+
+The CI pipeline uses a self-hosted GitHub Actions runner configured on the local development machine.
+
+Runner labels:
+
+- `self-hosted`
+- `Linux`
+- `X64`
+
+The runner executes workflow jobs locally and requires the machine and runner process to be available when a workflow is scheduled.
+
+The workflow uses the runner's Python environment, GNU Make and Docker installation.
+
+### CI Environment and Tests
+
+Development dependencies are installed using:
+
+```bash
+make install
+```
+
+The CI workflow configures:
+
+```bash
+DATABASE_URL=sqlite://
+```
+
+The tests use an in-memory SQLite database through a FastAPI dependency override. This keeps CI tests independent of the application's PostgreSQL database.
+
+The application continues to use PostgreSQL for its normal runtime environment.
+
+### Docker Hub Image Publication
+
+The Make-based workflow publishes the application image to Docker Hub.
+
+Repository:
+
+`shishirkrishna/edupulse-api`
+
+Images are tagged using the full Git commit SHA:
+
+```text
+shishirkrishna/edupulse-api:<commit-sha>
+```
+
+Example:
+
+```bash
+docker pull shishirkrishna/edupulse-api:<commit-sha>
+```
+
+Using commit SHA tags makes it possible to identify the source commit associated with a published image.
+
+The workflow authenticates using GitHub repository secrets:
+
+| Secret | Purpose |
+|---|---|
+| `DOCKERHUB_USERNAME` | Docker Hub username |
+| `DOCKERHUB_TOKEN` | Docker Hub access token |
+
+Credentials must be configured in GitHub repository settings and must never be committed to source code or printed in workflow logs.
+
+### Inspecting CI Runs
+
+To inspect workflow executions:
+
+1. Open the repository on GitHub.
+2. Navigate to **Actions**.
+3. Select the required workflow.
+4. Open a workflow run.
+5. Inspect individual job steps and logs.
+
+A successful Make-based CI run confirms that the application validation and Docker image publication stages completed successfully.
+
+### Troubleshooting
+
+| Problem | Things to inspect |
+|---|---|
+| Workflow does not trigger | Branch and path filters |
+| Runner does not pick up a job | Runner availability and labels |
+| Dependency installation fails | Python version and package installation logs |
+| Tests fail | Test output and `DATABASE_URL` configuration |
+| Linting fails | Ruff output and `pyproject.toml` |
+| Docker login fails | GitHub repository secrets |
+| Docker build fails | Dockerfile and build context |
+| Docker push fails | Docker Hub credentials and repository permissions |
+
+### Security Considerations
+
+- Registry credentials are stored as GitHub repository secrets.
+- Workflow token permissions are restricted to the required access.
+- The self-hosted runner should only execute trusted repository workflows.
+- Environment files and credentials are excluded from the Docker build context.
+- SHA-based image tags provide traceability between source commits and published images.
+
+
 ## License
 
 This project is for learning and demonstration as part of the One2N SRE Bootcamp.
